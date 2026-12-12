@@ -108,4 +108,26 @@ public interface ExpirationRepository extends JpaRepository<Expiration, Integer>
             @Param("clientId") Integer clientId,
             Pageable pageable
     );
+
+    @Query("""
+    SELECT e
+    FROM Expiration e
+    JOIN e.sale s
+    WHERE e.company.id = :companyId
+      AND s.company.id = :companyId
+      AND s.deletedAt IS NULL
+    """)
+    List<Expiration> findAllByCompanyForIdentification(
+            @Param("companyId") Integer companyId
+    );
+
+    @Query("""
+    SELECT DISTINCT e.company.id
+    FROM Expiration e
+    JOIN e.sale s
+    WHERE e.company IS NOT NULL
+      AND s.company.id = e.company.id
+      AND s.deletedAt IS NULL
+    """)
+    List<Integer> findAllCompanyIdsForIdentification();
 }

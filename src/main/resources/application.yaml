@@ -49,3 +49,7 @@ api:
 stripe:
   secret: ${STRIPE_KEY}
   webhook-secret: ${STRIPE_WEBHOOK_SECRET}
+
+igniscore:
+  expiration:
+    cron: "0 0 1 * * *"
