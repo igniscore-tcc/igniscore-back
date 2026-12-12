@@ -8,7 +8,11 @@
 
 Sistema de gestão comercial multi-tenant desenvolvido para empresas do setor de prevenção e combate a incêndio, permitindo gestão de clientes, produtos, vendas, vencimentos e indicadores de negócio por uma API GraphQL segura e escalável.
 
-Desenvolvido como Trabalho de Conclusão de Curso utilizando Java 21, Spring Boot, PostgreSQL e GraphQL.
+Desenvolvido como Trabalho de Conclusão de Curso (TCC) do curso técnico em Desenvolvimento de Sistemas, utilizando Java 21, Spring Boot, PostgreSQL e GraphQL.
+
+- **Front-end (demo):** https://front-end-tcc-lovat.vercel.app/login
+- **Organização:** https://github.com/igniscore-tcc
+- **Repositório do front-end:** https://github.com/igniscore-tcc/front-end
 
 ## Status
 
@@ -127,9 +131,9 @@ Benefícios:
 ## Executando o Projeto
 
 ```bash
-git clone https://github.com/seu-usuario/igniscore.git
+git clone https://github.com/igniscore-tcc/igniscore-back.git
 
-cd igniscore
+cd igniscore-back
 
 docker compose up -d
 
