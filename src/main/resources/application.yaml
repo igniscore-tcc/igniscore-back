@@ -53,3 +53,7 @@ stripe:
 igniscore:
   expiration:
     cron: "0 0 1 * * *"
+
+#igniscore:
+#  expiration:
+#    cron: "0 */1 * * * *"

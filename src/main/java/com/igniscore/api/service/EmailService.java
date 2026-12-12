@@ -182,4 +182,92 @@ public class EmailService {
                 "  </div>" +
                 "</div>";
     }
+
+
+    public void sendExpirationNotification(
+            String recipient,
+            String clientName,
+            java.time.LocalDate dueDate,
+            String category
+    ) {
+        try {
+            MimeMessage message = mailSender.createMimeMessage();
+            MimeMessageHelper helper =
+                    new MimeMessageHelper(message, true, "UTF-8");
+
+            helper.setTo(recipient);
+            helper.setSubject("Alerta de vencimento - IgnisCore");
+            helper.setFrom("Igniscore <suporteigniscore@gmail.com>");
+
+            String formattedDate = dueDate.format(
+                    java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy")
+            );
+
+            String htmlContent = """
+                <div style="font-family: Arial, sans-serif; background-color: #f5f5f5; padding: 35px 15px; color: #333;">
+                    <div style="max-width: 600px; margin: auto; background: #ffffff; border-radius: 8px; overflow: hidden;">
+                        <div style="background: #FF5A1F; padding: 25px; text-align: center; color: white;">
+                            <h2 style="margin: 0;">Alerta de vencimento</h2>
+                        </div>
+
+                        <div style="padding: 30px; line-height: 1.6;">
+                            <h3 style="color: #1a1a2e;">Atenção!</h3>
+
+                            <p>Um equipamento ou serviço vinculado a uma venda está próximo do vencimento.</p>
+
+                            <p><strong>Cliente:</strong> %s</p>
+                            <p><strong>Data de vencimento:</strong> %s</p>
+                            <p><strong>Categoria do alerta:</strong> %s</p>
+
+                            <p>Recomendamos verificar o registro no painel do IgnisCore e tomar as providências necessárias.</p>
+                        </div>
+
+                        <div style="background: #f1f2f6; padding: 18px; text-align: center; font-size: 12px; color: #777;">
+                            © %d IgnisCore. Todos os direitos reservados.
+                            <br>Este é um e-mail automático. Não responda.
+                        </div>
+                    </div>
+                </div>
+                """.formatted(
+                    escapeHtml(clientName),
+                    formattedDate,
+                    escapeHtml(formatExpirationCategory(category)),
+                    java.time.Year.now().getValue()
+            );
+
+            helper.setText(htmlContent, true);
+            mailSender.send(message);
+
+        } catch (MessagingException e) {
+            throw new RuntimeException(
+                    "Failed to send expiration notification",
+                    e
+            );
+        }
+    }
+
+    private String escapeHtml(String value) {
+        if (value == null) {
+            return "";
+        }
+
+        return value
+                .replace("&", "&amp;")
+                .replace("<", "&lt;")
+                .replace(">", "&gt;")
+                .replace("\"", "&quot;")
+                .replace("'", "&#39;");
+    }
+
+    private String formatExpirationCategory(String category) {
+        return switch (category) {
+            case "EXPIRED" -> "Vencido";
+            case "ONE_DAY" -> "Vence em 1 dia";
+            case "SEVEN_DAYS" -> "Vence em até 7 dias";
+            case "FIFTEEN_DAYS" -> "Vence em até 15 dias";
+            case "THIRTY_DAYS" -> "Vence em até 30 dias";
+            case "NORMAL" -> "Dentro do prazo";
+            default -> "Prazo não identificado";
+        };
+    }
 }

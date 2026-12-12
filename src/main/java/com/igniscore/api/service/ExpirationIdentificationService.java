@@ -1,3 +1,4 @@
+
 package com.igniscore.api.service;
 
 import com.igniscore.api.model.Expiration;
@@ -10,6 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -17,6 +19,7 @@ import java.util.List;
 public class ExpirationIdentificationService {
 
     private final ExpirationRepository expirationRepository;
+    private final ExpirationNotificationService notificationService;
 
     @Transactional
     public void identifyExpirations(Integer companyId) {
@@ -24,6 +27,8 @@ public class ExpirationIdentificationService {
                 expirationRepository.findAllByCompanyForIdentification(companyId);
 
         LocalDate today = LocalDate.now();
+
+        List<Expiration> changedExpirations = new ArrayList<>();
 
         for (Expiration expiration : expirations) {
             LocalDate dueDate = expiration.getSale().getDueDate();
@@ -40,12 +45,23 @@ public class ExpirationIdentificationService {
                 default -> ExpirationStatus.NEXT;
             };
 
+            switch (category) {
+                case THIRTY_DAYS, FIFTEEN_DAYS, SEVEN_DAYS, ONE_DAY ->
+                        notificationService.createIfNotExists(expiration, category);
+
+                default -> {
+                }
+            }
+
             if (expiration.getStatus() != status) {
                 expiration.setStatus(status);
+                changedExpirations.add(expiration);
             }
         }
 
-        expirationRepository.saveAll(expirations);
+        if (!changedExpirations.isEmpty()) {
+            expirationRepository.saveAll(changedExpirations);
+        }
     }
 
     public ExpirationCategory classify(LocalDate dueDate, LocalDate today) {

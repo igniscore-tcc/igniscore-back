@@ -146,6 +146,23 @@ type SaleResponse {
     items: [SaleItem!]!
 }
 
+type ExpirationNotification {
+    id: ID!
+    category: ExpirationCategory!
+    clientName: String!
+    dueDate: Date!
+    createdAt: String!
+    readAt: String
+}
+
+type NotificationPage {
+    items: [ExpirationNotification!]!
+    totalItems: Int!
+    totalPages: Int!
+    currentPage: Int!
+    pageSize: Int!
+}
+
 type Query {
 
     companies: [Company!]!
@@ -202,6 +219,13 @@ type Query {
     myCompany:Company!
 
     mySubscription: SubscriptionDTO
+
+    notifications(
+        page: Int!
+        size: Int!
+    ): NotificationPage!
+
+    unreadNotificationsCount: Int!
 }
 
 type ClientQuery {
@@ -332,6 +356,10 @@ type Mutation {
     createCheckout(input: StripeRequestInput!): StripeResponse!
 
     completeOnboarding: Me
+
+    markNotificationAsRead(id: ID!): ExpirationNotification!
+
+    markAllNotificationsAsRead: Int!
 
 }
 
@@ -495,4 +523,13 @@ enum UserRole {
 enum Currency {
     BRL
     USD
+}
+
+enum ExpirationCategory {
+    EXPIRED
+    ONE_DAY
+    SEVEN_DAYS
+    FIFTEEN_DAYS
+    THIRTY_DAYS
+    NORMAL
 }
